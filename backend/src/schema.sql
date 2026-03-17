@@ -29,11 +29,11 @@ CREATE TABLE IF NOT EXISTS agendamentos (
 );
 
 INSERT INTO servicos (nome, descricao, preco, duracao_min) VALUES
-  ('Lavagem Simples', 'Lavagem externa completa', 30.00, 30),
-  ('Lavagem Completa', 'Lavagem externa + interna', 60.00, 60),
-  ('Polimento', 'Polimento da pintura do veículo', 120.00, 120),
-  ('Higienização Interna', 'Limpeza e higienização do interior', 90.00, 90),
-  ('Lavagem + Cera', 'Lavagem completa com aplicação de cera', 80.00, 75)
+('Lavagem Detalhada Pato', 'Lavagem externa e interna com foco nos mínimos detalhes e cantos de porta.', 120.00, 90),
+('Polimento Comercial', 'Remoção de riscos leves e devolução do brilho original da pintura.', 350.00, 240),
+('Vitrificação de Pintura', 'Proteção cerâmica com durabilidade de até 3 anos e brilho extremo.', 1200.00, 480),
+('Higienização Interna', 'Limpeza profunda de bancos, carpetes e teto com extração de sujeira e odores.', 250.00, 180),
+('Limpeza Técnica de Motor', 'Limpeza segura com pincéis e produtos específicos, finalizada com verniz de motor.', 150.00, 60)
 ON CONFLICT DO NOTHING;
 
 -- Admin padrão (senha: admin123)

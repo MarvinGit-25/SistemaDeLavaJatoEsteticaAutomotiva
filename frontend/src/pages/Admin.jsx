@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import toast from 'react-hot-toast'
 import api from '../api'
 
 const STATUSES = ['todos', 'aguardando', 'confirmado', 'em_andamento', 'concluido', 'cancelado']
@@ -6,16 +7,26 @@ const STATUSES = ['todos', 'aguardando', 'confirmado', 'em_andamento', 'concluid
 export default function Admin() {
     const [agendamentos, setAgendamentos] = useState([])
     const [filtro, setFiltro] = useState('todos')
+    const [loading, setLoading] = useState(true)
 
     const carregar = () => {
-        api.get('/agendamentos').then(r => setAgendamentos(r.data)).catch(() => { })
+        setLoading(true)
+        api.get('/agendamentos')
+            .then(r => setAgendamentos(r.data))
+            .catch(() => toast.error('Erro ao carregar agendamentos'))
+            .finally(() => setLoading(false))
     }
 
     useEffect(() => { carregar() }, [])
 
     const mudarStatus = async (id, status) => {
-        await api.patch(`/agendamentos/${id}/status`, { status })
-        carregar()
+        try {
+            await api.patch(`/agendamentos/${id}/status`, { status })
+            toast.success('Status atualizado')
+            carregar()
+        } catch (err) {
+            toast.error('Erro ao atualizar status')
+        }
     }
 
     const formatDate = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -35,7 +46,9 @@ export default function Admin() {
                 ))}
             </div>
 
-            {filtrados.length === 0 ? (
+            {loading ? (
+                <div className="empty-state"><p>Carregando agendamentos...</p></div>
+            ) : filtrados.length === 0 ? (
                 <div className="empty-state"><p>Nenhum agendamento encontrado.</p></div>
             ) : (
                 filtrados.map(a => (

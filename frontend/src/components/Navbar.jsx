@@ -9,7 +9,10 @@ export default function Navbar({ user, logout }) {
 
     return (
         <nav className="navbar">
-            <Link to="/" className="logo" onClick={closeMenu}>Lava<span>Jato</span></Link>
+            <Link to="/" className="nav-logo-link" onClick={closeMenu}>
+                <img src="/logo.png" alt="Pato Logo" className="nav-logo-img" />
+                Pato <span>Estética Automotiva</span>
+            </Link>
 
             <button className={`hamburger ${isOpen ? 'active' : ''}`} onClick={toggleMenu}>
                 <span className="bar"></span>

@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import api from '../api'
 
 export default function Agendar() {
     const [servicos, setServicos] = useState([])
     const [form, setForm] = useState({ servico_id: '', veiculo_modelo: '', veiculo_placa: '', data_hora: '', observacoes: '' })
-    const [erro, setErro] = useState('')
-    const [sucesso, setSucesso] = useState('')
+    const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -20,13 +20,15 @@ export default function Agendar() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        setErro(''); setSucesso('')
+        setLoading(true)
         try {
             await api.post('/agendamentos', form)
-            setSucesso('Agendamento criado com sucesso!')
-            setTimeout(() => navigate('/meus-agendamentos'), 1500)
+            toast.success('Agendamento criado com sucesso!')
+            navigate('/meus-agendamentos')
         } catch (err) {
-            setErro(err.response?.data?.erro || 'Erro ao criar agendamento')
+            toast.error(err.response?.data?.erro || 'Erro ao criar agendamento')
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -36,8 +38,6 @@ export default function Agendar() {
     return (
         <div className="page-container" style={{ maxWidth: '600px' }}>
             <h2>Novo <span>Agendamento</span></h2>
-            {erro && <div className="erro-msg">{erro}</div>}
-            {sucesso && <div className="sucesso-msg">{sucesso}</div>}
             <form onSubmit={handleSubmit}>
                 <div className="form-group">
                     <label>Serviço</label>
@@ -63,7 +63,9 @@ export default function Agendar() {
                     <label>Observações (opcional)</label>
                     <textarea name="observacoes" rows="3" placeholder="Alguma observação especial?" value={form.observacoes} onChange={handleChange}></textarea>
                 </div>
-                <button className="btn-submit" type="submit">Confirmar Agendamento</button>
+                <button className="btn-submit" type="submit" disabled={loading}>
+                    {loading ? 'Processando...' : 'Confirmar Agendamento'}
+                </button>
             </form>
         </div>
     )
